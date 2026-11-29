@@ -34,7 +34,7 @@ export function renderAdminStatsView(container) {
         <h2>Thống kê toàn khoa &amp; Xuất dữ liệu báo cáo</h2>
         <p>Theo dõi tỷ lệ phân công sinh viên, hạn mức 5 đề tài giảng viên và kết xuất danh sách phục vụ hội đồng.</p>
       </div>
-      <button type="button" class="btn btn-primary" id="btn-export-csv">Xuất báo cáo Excel (.csv)</button>
+      <button type="button" class="btn btn-primary" id="btn-export-xlsx">Xuất báo cáo Excel (.xlsx)</button>
     </div>
 
     <div class="card mb-4">
@@ -139,10 +139,14 @@ export function renderAdminStatsView(container) {
     <div class="card">
       <div class="card-header">
         <div>
-          <h3 class="card-title">Xem trước dữ liệu xuất báo cáo (${stats.previewRows.length} dòng)</h3>
-          <div class="text-xs text-muted mt-1">Quy tắc chuẩn hóa: Dữ liệu trống hiển thị là "Chưa có" thay vì số 0. Tệp CSV mã hóa UTF-8 BOM mở trực tiếp trên Microsoft Excel.</div>
+          <h3 class="card-title">
+            Xem trước dữ liệu xuất báo cáo (${stats.previewRows.length} dòng)
+          </h3>
+          <div class="text-xs text-muted mt-1">
+            Quy tắc chuẩn hóa: Dữ liệu trống hiển thị là "Chưa có". Dữ liệu được xuất thành tệp Excel (.xlsx).
+          </div>
         </div>
-        <button type="button" class="btn btn-soft btn-sm" id="btn-export-csv-2">Tải xuống CSV tương thích Excel</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btn-export-xlsx-2">Tải xuống Excel</button>
       </div>
       <div class="table-wrap">
         <table class="data-table">
@@ -193,12 +197,34 @@ export function renderAdminStatsView(container) {
     filterState.major = e.target.value;
     renderAdminStatsView(container);
   });
-
+//Hàm xuất dữ liệu excel
   const doExport = () => {
-    exportStatsCsv(stats.previewRows, `QNU_BaoCao_${filterState.periodId}_${filterState.cohort}.csv`);
-    showToast('Đã xuất tệp báo cáo CSV tương thích Excel.', 'success');
+    // B1: lấy dữ liệu từ bảng xem trc
+    const duLieuXuat = stats.previewRows.map((r) => ({
+      'Tên sinh viên': hienThiDuLieu(r.studentName),
+      'Mã sinh viên': hienThiDuLieu(r.studentId),
+      'Chuyên ngành': hienThiDuLieu(r.major);
+      'Tên đề tài': hienThiDuLieu(r.thesisTitle),
+      'Giảng viên hướng dẫn': hienThiDuLieu(r.lecturerName),
+      'Điểm quá trình': hienThiDuLieu(r.processScore),
+    }));
+    //B2: chuyển thành excel
+    const worksheet = XLSX.utils.json_to_sheet(duLieuXuat);
+    //B3: tạo file excel mới
+    const workbook = XLSX.utils.book_new();
+    //B4: thêm bảng dữ liệu vào file excel
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Báo Cáo Khóa Luận'
+    );
+    //B5: đặt tên và xuất về máy
+    const tenFile = 'QNU_Báo Cáo_${filterState.periodId}_${filterState.cohort}.xlsx';
+    XLSX.writeFile(workbook,tenFile);
+    //B6: thông báo kq
+    showToast('Xuất file Excel tahnhf công.','success');
   };
-  container.querySelector('#btn-export-csv').onclick = doExport;
-  container.querySelector('#btn-export-csv-2').onclick = doExport;
+  container.querySelector('#btn-export-xlsx').onclick = doExport;
+  container.querySelector('#btn-export-xlsx-2').onclick = doExport;
 }
 
