@@ -51,6 +51,10 @@ export function renderThesisDetailView(container, { params = new URLSearchParams
           <span class="badge badge-neutral">${escapeHtml(meta.periodName)}</span>
         </div>
         <h2>${escapeHtml(thesis.title)}</h2>
+        <p class="text-sm text-secondary mt-2">
+          Lĩnh vực nghiên cứu:
+          <strong>${escapeHtml(thesis.field || 'Chưa cập nhật')}</strong>
+        </p>
       </div>
       <button type="button" class="btn btn-secondary" id="back-bank-btn">Về ngân hàng đề tài</button>
     </div>
