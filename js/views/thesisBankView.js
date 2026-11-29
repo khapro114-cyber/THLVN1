@@ -90,15 +90,22 @@ export function renderThesisBankView(container) {
         </div>
         <div class="form-group mb-0">
           <label class="form-label" for="tb-capacity">Trạng thái chỉ tiêu</label>
-          <div class="flex gap-2">
             <select id="tb-capacity" class="form-control">
               <option value="ALL" ${viewState.capacity === 'ALL' ? 'selected' : ''}>Tất cả</option>
               <option value="available" ${viewState.capacity === 'available' ? 'selected' : ''}>Còn chỗ</option>
               <option value="full" ${viewState.capacity === 'full' ? 'selected' : ''}>Đã đủ chỗ</option>
             </select>
-            <button type="button" class="btn btn-secondary" id="tb-reset-btn">Đặt lại</button>
           </div>
         </div>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button type="button" class="btn btn-primary" id="tb-apply-btn">
+          Áp dụng bộ lọc
+        </button>
+        
+        <button type="button" class="btn btn-secondary" id="tb-reset-btn">
+        Đặt lại
+        </button>
       </div>
     </div>
 
@@ -150,33 +157,28 @@ export function renderThesisBankView(container) {
     </div>
   `;
 
+  //lưu từ khóa tìm kiếm
   container.querySelector('#tb-search').addEventListener('input', (e) => {
     viewState.keyword = e.target.value;
-    viewState.page = 1;
-    renderThesisBankView(container);
-    const input = container.querySelector('#tb-search');
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
   });
-
+//lưu giảng viên đc chọn
   container.querySelector('#tb-lecturer').addEventListener('change', (e) => {
     viewState.lecturerId = e.target.value;
-    viewState.page = 1;
-    renderThesisBankView(container);
   });
-
+//lưu lĩnh vực nghiên cứu
   container.querySelector('#tb-field').addEventListener('change', (e) => {
     viewState.field = e.target.value;
-    viewState.page = 1;
-    renderThesisBankView(container);
   });
-
+//lưu trạng thái 
   container.querySelector('#tb-capacity').addEventListener('change', (e) => {
     viewState.capacity = e.target.value;
+  });
+//nhấn nút áp dụng bộ lọc
+  container.querySelector('#tb-apply-btn').addEventListener('click', () => {
     viewState.page = 1;
     renderThesisBankView(container);
   });
-
+//nhấn nút đặt lại
   container.querySelector('#tb-reset-btn').addEventListener('click', () => {
     viewState.keyword = '';
     viewState.lecturerId = 'ALL';
@@ -185,21 +187,21 @@ export function renderThesisBankView(container) {
     viewState.page = 1;
     renderThesisBankView(container);
   });
-
+// chuyển trang trc
   container.querySelector('#tb-prev').addEventListener('click', () => {
     if (viewState.page > 1) {
       viewState.page -= 1;
       renderThesisBankView(container);
     }
   });
-
+// chueyenr trang sau
   container.querySelector('#tb-next').addEventListener('click', () => {
     if (viewState.page < totalPages) {
       viewState.page += 1;
       renderThesisBankView(container);
     }
   });
-
+// nhấn nút xem chi tiết
   container.querySelectorAll('[data-view-thesis]').forEach((btn) => {
     btn.addEventListener('click', () => {
       navigate('/thesis-detail', { id: btn.getAttribute('data-view-thesis') });
