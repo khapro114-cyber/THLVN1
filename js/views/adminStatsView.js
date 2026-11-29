@@ -163,12 +163,12 @@ export function renderAdminStatsView(container) {
                     .map(
                       (r) => `
                   <tr>
-                    <td class="font-semibold">${escapeHtml(r.studentName)}</td>
-                    <td class="mono">${escapeHtml(r.studentId)}</td>
-                    <td class="text-xs">${escapeHtml(r.major)}</td>
-                    <td>${escapeHtml(r.thesisTitle)}</td>
-                    <td>${escapeHtml(r.lecturerName)}</td>
-                    <td class="font-semibold">${escapeHtml(r.processScore)}</td>
+                    <td class="font-semibold">${escapeHtml(hienThiDuLieu(r.studentName))}</td>
+                    <td class="mono">${escapeHtml(hienThiDuLieu(r.studentId))}</td>
+                    <td class="text-xs">${escapeHtml(hienThiDuLieu(r.major))}</td>
+                    <td>${escapeHtml(hienThiDuLieu(r.thesisTitle))}</td>
+                    <td>${escapeHtml(hienThiDuLieu(r.lecturerName))}</td>
+                    <td class="font-semibold">${escapeHtml(hienThiDuLieu(r.processScore))}</td>
                   </tr>
                 `
                     )
