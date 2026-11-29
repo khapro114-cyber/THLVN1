@@ -203,7 +203,7 @@ export function renderAdminStatsView(container) {
     const duLieuXuat = stats.previewRows.map((r) => ({
       'Tên sinh viên': hienThiDuLieu(r.studentName),
       'Mã sinh viên': hienThiDuLieu(r.studentId),
-      'Chuyên ngành': hienThiDuLieu(r.major);
+      'Chuyên ngành': hienThiDuLieu(r.major),
       'Tên đề tài': hienThiDuLieu(r.thesisTitle),
       'Giảng viên hướng dẫn': hienThiDuLieu(r.lecturerName),
       'Điểm quá trình': hienThiDuLieu(r.processScore),
@@ -219,7 +219,7 @@ export function renderAdminStatsView(container) {
       'Báo Cáo Khóa Luận'
     );
     //B5: đặt tên và xuất về máy
-    const tenFile = 'QNU_Báo Cáo_${filterState.periodId}_${filterState.cohort}.xlsx';
+    const tenFile = `QNU_Báo Cáo_${filterState.periodId}_${filterState.cohort}.xlsx`;
     XLSX.writeFile(workbook,tenFile);
     //B6: thông báo kq
     showToast('Xuất file Excel tahnhf công.','success');
