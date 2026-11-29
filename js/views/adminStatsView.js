@@ -1,7 +1,7 @@
 import { getState } from '../core/store.js';
 import { escapeHtml } from '../core/utils.js';
 import { computeAdminStats } from '../services/statsService.js';
-import * as XLSX from 'xlsx';
+import * as XLSX from 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm';
 import { renderDonutChart, renderHorizontalBarChart } from '../components/charts.js';
 import { showToast } from '../components/toast.js';
 
