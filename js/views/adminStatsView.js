@@ -10,7 +10,14 @@ const filterState = {
   cohort: 'ALL',
   major: 'ALL',
 };
+// Hiển thị dữ liệu trống thành chữ "Chưa có"
+function hienThiDuLieu(value) {
+  if (value === null || value === undefined || value === '') {
+    return 'Chưa có';
+  }
 
+  return String(value);
+}
 export function renderAdminStatsView(container) {
   const db = getState();
   const cohorts = [...new Set(db.students.map((s) => s.cohort))];
