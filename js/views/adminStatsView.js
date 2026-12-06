@@ -1,19 +1,21 @@
-import { getState } from '../core/store.js';
-import { escapeHtml } from '../core/utils.js';
-import { computeAdminStats } from '../services/statsService.js';
-import * as XLSX from 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm';
-import { renderDonutChart, renderHorizontalBarChart } from '../components/charts.js';
-import { showToast } from '../components/toast.js';
+import { getState } from "../core/store.js";
+import { escapeHtml } from "../core/utils.js";
+import { computeAdminStats } from "../services/statsService.js";
+import {
+  renderDonutChart,
+  renderHorizontalBarChart,
+} from "../components/charts.js";
+import { showToast } from "../components/toast.js";
 
 const filterState = {
-  periodId: 'PER-2026-1',
-  cohort: 'ALL',
-  major: 'ALL',
+  periodId: "PER-2026-1",
+  cohort: "ALL",
+  major: "ALL",
 };
 // Hiển thị dữ liệu trống thành chữ "Chưa có"
 function hienThiDuLieu(value) {
-  if (value === null || value === undefined || value === '') {
-    return 'Chưa có';
+  if (value === null || value === undefined || value === "") {
+    return "Chưa có";
   }
 
   return String(value);
@@ -44,23 +46,24 @@ export function renderAdminStatsView(container) {
           <select id="st-period" class="form-control">
             ${db.registrationPeriods
               .map(
-                (p) => `<option value="${p.id}" ${filterState.periodId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
+                (p) =>
+                  `<option value="${p.id}" ${filterState.periodId === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`,
               )
-              .join('')}
+              .join("")}
           </select>
         </div>
         <div class="form-group mb-0">
           <label class="form-label" for="st-cohort">Khóa học</label>
           <select id="st-cohort" class="form-control">
             <option value="ALL">Tất cả khóa</option>
-            ${cohorts.map((c) => `<option value="${escapeHtml(c)}" ${filterState.cohort === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            ${cohorts.map((c) => `<option value="${escapeHtml(c)}" ${filterState.cohort === c ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
           </select>
         </div>
         <div class="form-group mb-0">
           <label class="form-label" for="st-major">Chuyên ngành</label>
           <select id="st-major" class="form-control">
             <option value="ALL">Tất cả chuyên ngành</option>
-            ${majors.map((m) => `<option value="${escapeHtml(m)}" ${filterState.major === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+            ${majors.map((m) => `<option value="${escapeHtml(m)}" ${filterState.major === m ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}
           </select>
         </div>
       </div>
@@ -91,47 +94,67 @@ export function renderAdminStatsView(container) {
 
     <div class="grid grid-2 mb-4">
       ${renderDonutChart({
-        title: 'Tỷ lệ sinh viên đã có đề tài / chưa giao chính thức',
+        title: "Tỷ lệ sinh viên đã có đề tài / chưa giao chính thức",
         centerValue: `${assignedPct}%`,
-        centerLabel: 'Đã giao',
+        centerLabel: "Đã giao",
         segments: [
-          { label: 'Đã giao chính thức', value: stats.assignedCount, color: '#059669' },
-          { label: 'GV đồng ý (chờ QĐ Khoa)', value: stats.prelimPendingCount, color: '#6366F1' },
-          { label: 'Chưa có đề tài', value: stats.needAssignCount, color: '#D97706' },
+          {
+            label: "Đã giao chính thức",
+            value: stats.assignedCount,
+            color: "#059669",
+          },
+          {
+            label: "GV đồng ý (chờ QĐ Khoa)",
+            value: stats.prelimPendingCount,
+            color: "#6366F1",
+          },
+          {
+            label: "Chưa có đề tài",
+            value: stats.needAssignCount,
+            color: "#D97706",
+          },
         ],
       })}
 
       ${renderDonutChart({
-        title: 'Tình trạng hạn mức 5 đề tài/giảng viên',
+        title: "Tình trạng hạn mức 5 đề tài/giảng viên",
         centerValue: `${stats.totalLecturers} GV`,
-        centerLabel: 'Giảng viên',
+        centerLabel: "Giảng viên",
         segments: [
-          { label: 'Đã đủ 5/5 đề tài (khóa tạo mới)', value: stats.lecturersAtLimit, color: '#DC2626' },
-          { label: 'Còn chỉ tiêu nhận đề tài', value: stats.lecturersAvailable, color: '#6366F1' },
+          {
+            label: "Đã đủ 5/5 đề tài (khóa tạo mới)",
+            value: stats.lecturersAtLimit,
+            color: "#DC2626",
+          },
+          {
+            label: "Còn chỉ tiêu nhận đề tài",
+            value: stats.lecturersAvailable,
+            color: "#6366F1",
+          },
         ],
       })}
     </div>
 
     <div class="grid grid-2 mb-4">
       ${renderHorizontalBarChart({
-        title: 'Phân bố sinh viên đã giao theo chuyên ngành',
-        unit: 'SV',
+        title: "Phân bố sinh viên đã giao theo chuyên ngành",
+        unit: "SV",
         items: stats.byMajor.map((m) => ({
           label: m.major,
           value: m.assigned,
           total: m.total,
-          color: '#6366F1',
+          color: "#6366F1",
         })),
       })}
 
       ${renderHorizontalBarChart({
-        title: 'Đề tài đã công nhận theo lĩnh vực',
-        unit: 'đề tài',
+        title: "Đề tài đã công nhận theo lĩnh vực",
+        unit: "đề tài",
         items: stats.thesesByField.map((f) => ({
           label: f.field,
           value: f.count,
           total: Math.max(1, stats.approvedThesesCount),
-          color: '#8B5CF6',
+          color: "#8B5CF6",
         })),
       })}
     </div>
@@ -174,9 +197,9 @@ export function renderAdminStatsView(container) {
                     <td>${escapeHtml(hienThiDuLieu(r.lecturerName))}</td>
                     <td class="font-semibold">${escapeHtml(hienThiDuLieu(r.processScore))}</td>
                   </tr>
-                `
+                `,
                     )
-                    .join('')
+                    .join("")
                 : '<tr><td colspan="6" class="text-center text-muted">Không có dữ liệu phù hợp bộ lọc.</td></tr>'
             }
           </tbody>
@@ -185,46 +208,57 @@ export function renderAdminStatsView(container) {
     </div>
   `;
 
-  container.querySelector('#st-period').addEventListener('change', (e) => {
+  container.querySelector("#st-period").addEventListener("change", (e) => {
     filterState.periodId = e.target.value;
     renderAdminStatsView(container);
   });
-  container.querySelector('#st-cohort').addEventListener('change', (e) => {
+  container.querySelector("#st-cohort").addEventListener("change", (e) => {
     filterState.cohort = e.target.value;
     renderAdminStatsView(container);
   });
-  container.querySelector('#st-major').addEventListener('change', (e) => {
+  container.querySelector("#st-major").addEventListener("change", (e) => {
     filterState.major = e.target.value;
     renderAdminStatsView(container);
   });
-//Hàm xuất dữ liệu excel
-  const doExport = () => {
-    // B1: lấy dữ liệu từ bảng xem trc
-    const duLieuXuat = stats.previewRows.map((r) => ({
-      'Tên sinh viên': hienThiDuLieu(r.studentName),
-      'Mã sinh viên': hienThiDuLieu(r.studentId),
-      'Chuyên ngành': hienThiDuLieu(r.major),
-      'Tên đề tài': hienThiDuLieu(r.thesisTitle),
-      'Giảng viên hướng dẫn': hienThiDuLieu(r.lecturerName),
-      'Điểm quá trình': hienThiDuLieu(r.processScore),
-    }));
-    //B2: chuyển thành excel
-    const worksheet = XLSX.utils.json_to_sheet(duLieuXuat);
-    //B3: tạo file excel mới
-    const workbook = XLSX.utils.book_new();
-    //B4: thêm bảng dữ liệu vào file excel
-    XLSX.utils.book_append_sheet(
-      workbook,
-      worksheet,
-      'Báo Cáo Khóa Luận'
-    );
-    //B5: đặt tên và xuất về máy
-    const tenFile = `QNU_Báo Cáo_${filterState.periodId}_${filterState.cohort}.xlsx`;
-    XLSX.writeFile(workbook,tenFile);
-    //B6: thông báo kq
-    showToast('Xuất file Excel tahnhf công.','success');
-  };
-  container.querySelector('#btn-export-xlsx').onclick = doExport;
-  container.querySelector('#btn-export-xlsx-2').onclick = doExport;
-}
+  //Hàm xuất dữ liệu excel
+  const doExport = async () => {
+    try {
+      // B1: Lấy dữ liệu từ bảng xem trước
+      const duLieuXuat = stats.previewRows.map((r) => ({
+        "Tên sinh viên": hienThiDuLieu(r.studentName),
+        "Mã sinh viên": hienThiDuLieu(r.studentId),
+        "Chuyên ngành": hienThiDuLieu(r.major),
+        "Tên đề tài": hienThiDuLieu(r.thesisTitle),
+        "Giảng viên hướng dẫn": hienThiDuLieu(r.lecturerName),
+        "Điểm quá trình": hienThiDuLieu(r.processScore),
+      }));
 
+      // B2: Chỉ tải thư viện Excel khi cần xuất file
+      const XLSX =
+        await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+
+      // B3: Chuyển dữ liệu thành Excel
+      const worksheet = XLSX.utils.json_to_sheet(duLieuXuat);
+
+      // B4: Tạo file Excel
+      const workbook = XLSX.utils.book_new();
+
+      // B5: Thêm bảng dữ liệu
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Báo Cáo Khóa Luận");
+
+      // B6: Xuất file về máy
+      const tenFile = `QNU_Báo Cáo_${filterState.periodId}_${filterState.cohort}.xlsx`;
+      XLSX.writeFile(workbook, tenFile);
+
+      showToast("Xuất file Excel thành công.", "success");
+    } catch (error) {
+      console.error("Lỗi xuất Excel:", error);
+      showToast(
+        "Không thể xuất Excel. Vui lòng kiểm tra kết nối Internet.",
+        "error",
+      );
+    }
+  };
+  container.querySelector("#btn-export-xlsx").onclick = doExport;
+  container.querySelector("#btn-export-xlsx-2").onclick = doExport;
+}

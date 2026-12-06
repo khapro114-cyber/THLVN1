@@ -248,146 +248,146 @@ export function saveOrSubmitThesis({
       error: `Số sinh viên tối đa phải từ 1 đến ${maxStudentsLimit} (theo khung quy định Khoa).`,
     };
   }
-}
 
-const existing = thesisId ? db.theses.find((t) => t.id === thesisId) : null;
-if (existing && existing.lecturerId !== lecturerId) {
-  return {
-    ok: false,
-    error: "Bạn không có quyền chỉnh sửa đề tài của giảng viên khác.",
-  };
-}
-if (existing && !canLecturerEditThesis(existing, db)) {
-  return {
-    ok: false,
-    error: "Không thể chỉnh sửa đề tài đã có sinh viên đăng ký hoặc đã đóng.",
-  };
-}
+  const existing = thesisId ? db.theses.find((t) => t.id === thesisId) : null;
+  if (existing && existing.lecturerId !== lecturerId) {
+    return {
+      ok: false,
+      error: "Bạn không có quyền chỉnh sửa đề tài của giảng viên khác.",
+    };
+  }
+  if (existing && !canLecturerEditThesis(existing, db)) {
+    return {
+      ok: false,
+      error: "Không thể chỉnh sửa đề tài đã có sinh viên đăng ký hoặc đã đóng.",
+    };
+  }
 
-// Enforce 5-thesis active limit when creating or submitting from draft
-const activeTheses = getLecturerActiveTheses(db, lecturerId, activePeriod.id);
-const alreadyCounted =
-  existing && existing.status !== "draft" && existing.status !== "rejected";
-if (submitToFaculty && !alreadyCounted && activeTheses.length >= maxLimit) {
-  return {
-    ok: false,
-    error: `Bạn đã đạt giới hạn tối đa ${maxLimit} đề tài còn hiệu lực trong ${activePeriod.name}. Không thể gửi thêm đề tài mới.`,
-  };
-}
+  // Enforce 5-thesis active limit when creating or submitting from draft
+  const activeTheses = getLecturerActiveTheses(db, lecturerId, activePeriod.id);
+  const alreadyCounted =
+    existing && existing.status !== "draft" && existing.status !== "rejected";
+  if (submitToFaculty && !alreadyCounted && activeTheses.length >= maxLimit) {
+    return {
+      ok: false,
+      error: `Bạn đã đạt giới hạn tối đa ${maxLimit} đề tài còn hiệu lực trong ${activePeriod.name}. Không thể gửi thêm đề tài mới.`,
+    };
+  }
 
-const dupResult = checkThesisDuplicates(
-  {
-    title,
-    field: payload.field,
-    keywords: payload.keywords || [],
-    registrationPeriodId: activePeriod.id,
-  },
-  db,
-  existing?.id || null,
-);
-
-if (submitToFaculty && dupResult.exactSamePeriod) {
-  return {
-    ok: false,
-    error:
-      "Tên đề tài trùng hoàn toàn với đề tài đã tồn tại trong cùng đợt. Hệ thống chặn gửi duyệt; vui lòng đổi tên hoặc điều chỉnh nội dung.",
-    dupResult,
-  };
-}
-
-if (
-  submitToFaculty &&
-  dupResult.hasWarnings &&
-  !(payload.differentiationNote || "").trim()
-) {
-  return {
-    ok: false,
-    error:
-      "Phát hiện đề tài tương đồng. Vui lòng nhập rõ giải trình điểm khác biệt (phạm vi, công nghệ, đối tượng) trước khi gửi Khoa.",
-    dupResult,
-  };
-}
-
-const nowIso = new Date().toISOString();
-let savedId = existing?.id;
-
-mutateState((draft) => {
-  const nextStatus = submitToFaculty ? "pending_review" : "draft";
-  if (existing) {
-    const target = draft.theses.find((t) => t.id === existing.id);
-    target.title = title;
-    target.field = payload.field || target.field;
-    target.keywords = payload.keywords || [];
-    target.description = payload.description || "";
-    target.objectives = payload.objectives || "";
-    target.expectedProducts = payload.expectedProducts || "";
-    target.requiredSkills = payload.requiredSkills || [];
-    target.maxStudents =
-      Number.isInteger(maxStudents) && maxStudents > 0
-        ? maxStudents
-        : target.maxStudents;
-    target.differentiationNote = payload.differentiationNote || "";
-    target.status = nextStatus;
-    if (submitToFaculty) {
-      target.facultyDecision = null;
-      target.submittedAt = target.submittedAt || nowIso;
-    }
-  } else {
-    const num = draft.theses.length + 1;
-    savedId = `DT-${String(num).padStart(3, "0")}`;
-    while (draft.theses.some((t) => t.id === savedId)) {
-      savedId = generateId("DT");
-    }
-    draft.theses.unshift({
-      id: savedId,
+  const dupResult = checkThesisDuplicates(
+    {
       title,
-      field: payload.field || "Công nghệ phần mềm",
+      field: payload.field,
       keywords: payload.keywords || [],
-      description: payload.description || "",
-      objectives: payload.objectives || "",
-      expectedProducts: payload.expectedProducts || "",
-      requiredSkills: payload.requiredSkills || [],
-      lecturerId,
-      maxStudents:
-        Number.isInteger(maxStudents) && maxStudents > 0 ? maxStudents : 2,
-      registeredStudents: [],
-      status: nextStatus,
-      facultyDecision: null,
-      decisionDocRef: "",
-      decisionDate: "",
-      decisionUnit: "",
-      facultyNote: "",
-      differentiationNote: payload.differentiationNote || "",
       registrationPeriodId: activePeriod.id,
-      createdAt: nowIso,
-      submittedAt: submitToFaculty ? nowIso : null,
-    });
+    },
+    db,
+    existing?.id || null,
+  );
+
+  if (submitToFaculty && dupResult.exactSamePeriod) {
+    return {
+      ok: false,
+      error:
+        "Tên đề tài trùng hoàn toàn với đề tài đã tồn tại trong cùng đợt. Hệ thống chặn gửi duyệt; vui lòng đổi tên hoặc điều chỉnh nội dung.",
+      dupResult,
+    };
   }
 
-  syncLecturerActiveCounts(draft);
+  if (
+    submitToFaculty &&
+    dupResult.hasWarnings &&
+    !(payload.differentiationNote || "").trim()
+  ) {
+    return {
+      ok: false,
+      error:
+        "Phát hiện đề tài tương đồng. Vui lòng nhập rõ giải trình điểm khác biệt (phạm vi, công nghệ, đối tượng) trước khi gửi Khoa.",
+      dupResult,
+    };
+  }
 
-  if (submitToFaculty) {
-    draft.users
-      .filter((u) => u.role === "admin")
-      .forEach((adminUser) => {
-        pushNotification(draft, {
-          userId: adminUser.id,
-          title: `Đề tài mới chờ Khoa duyệt: ${savedId}`,
-          message: `${actor.fullName} đã gửi đề tài "${title}" lên hệ thống.`,
-          link: "#/admin-review",
-        });
+  const nowIso = new Date().toISOString();
+  let savedId = existing?.id;
+
+  mutateState((draft) => {
+    const nextStatus = submitToFaculty ? "pending_review" : "draft";
+    if (existing) {
+      const target = draft.theses.find((t) => t.id === existing.id);
+      target.title = title;
+      target.field = payload.field || target.field;
+      target.keywords = payload.keywords || [];
+      target.description = payload.description || "";
+      target.objectives = payload.objectives || "";
+      target.expectedProducts = payload.expectedProducts || "";
+      target.requiredSkills = payload.requiredSkills || [];
+      target.maxStudents =
+        Number.isInteger(maxStudents) && maxStudents > 0
+          ? maxStudents
+          : target.maxStudents;
+      target.differentiationNote = payload.differentiationNote || "";
+      target.status = nextStatus;
+      if (submitToFaculty) {
+        target.facultyDecision = null;
+        target.submittedAt = target.submittedAt || nowIso;
+      }
+    } else {
+      const num = draft.theses.length + 1;
+      savedId = `DT-${String(num).padStart(3, "0")}`;
+      while (draft.theses.some((t) => t.id === savedId)) {
+        savedId = generateId("DT");
+      }
+      draft.theses.unshift({
+        id: savedId,
+        title,
+        field: payload.field || "Công nghệ phần mềm",
+        keywords: payload.keywords || [],
+        description: payload.description || "",
+        objectives: payload.objectives || "",
+        expectedProducts: payload.expectedProducts || "",
+        requiredSkills: payload.requiredSkills || [],
+        lecturerId,
+        maxStudents:
+          Number.isInteger(maxStudents) && maxStudents > 0 ? maxStudents : 2,
+        registeredStudents: [],
+        status: nextStatus,
+        facultyDecision: null,
+        decisionDocRef: "",
+        decisionDate: "",
+        decisionUnit: "",
+        facultyNote: "",
+        differentiationNote: payload.differentiationNote || "",
+        registrationPeriodId: activePeriod.id,
+        createdAt: nowIso,
+        submittedAt: submitToFaculty ? nowIso : null,
       });
-    pushAuditLog(draft, {
-      actorId: actor.id,
-      actorName: actor.fullName,
-      action: "Gửi đề tài lên Khoa xét duyệt",
-      targetId: savedId,
-      detail: `Đề tài "${title}" chuyển trạng thái Chờ Khoa duyệt.`,
-    });
-  }
-});
+    }
 
-return { ok: true, thesisId: savedId, dupResult };
+    syncLecturerActiveCounts(draft);
+
+    if (submitToFaculty) {
+      draft.users
+        .filter((u) => u.role === "admin")
+        .forEach((adminUser) => {
+          pushNotification(draft, {
+            userId: adminUser.id,
+            title: `Đề tài mới chờ Khoa duyệt: ${savedId}`,
+            message: `${actor.fullName} đã gửi đề tài "${title}" lên hệ thống.`,
+            link: "#/admin-review",
+          });
+        });
+      pushAuditLog(draft, {
+        actorId: actor.id,
+        actorName: actor.fullName,
+        action: "Gửi đề tài lên Khoa xét duyệt",
+        targetId: savedId,
+        detail: `Đề tài "${title}" chuyển trạng thái Chờ Khoa duyệt.`,
+      });
+    }
+  });
+
+  return { ok: true, thesisId: savedId, dupResult };
+}
 
 /**
  * Admin records Faculty Board decision (Công nhận / Yêu cầu sửa / Từ chối).
