@@ -1,6 +1,6 @@
-import { getCurrentUser, getCurrentLecturerProfile } from '../core/auth.js';
-import { getState } from '../core/store.js';
-import { escapeHtml } from '../core/utils.js';
+import { getCurrentUser, getCurrentLecturerProfile } from "../core/auth.js";
+import { getState } from "../core/store.js";
+import { escapeHtml } from "../core/utils.js";
 import {
   getActivePeriod,
   getLecturerActiveTheses,
@@ -8,8 +8,8 @@ import {
   checkThesisDuplicates,
   canLecturerEditThesis,
   saveOrSubmitThesis,
-} from '../services/thesisService.js';
-import { showToast } from '../components/toast.js';
+} from "../services/thesisService.js";
+import { showToast } from "../components/toast.js";
 
 let editingThesisId = null;
 
@@ -20,25 +20,33 @@ export function renderLecturerThesesView(container) {
   if (!user || !lec) return;
 
   const activePeriod = getActivePeriod(db);
-  const activeTheses = getLecturerActiveTheses(db, lec.lecturerId, activePeriod?.id);
+  const activeTheses = getLecturerActiveTheses(
+    db,
+    lec.lecturerId,
+    activePeriod?.id,
+  );
   const maxLimit = db.settings.maxActiveThesesPerLecturer || 5;
   const maxStudentsLimit = db.settings.maxStudentsPerThesisLimit || 3;
   const isAtLimit = activeTheses.length >= maxLimit;
 
   const myPeriodTheses = db.theses.filter(
-    (t) => t.lecturerId === lec.lecturerId && t.registrationPeriodId === activePeriod?.id
+    (t) =>
+      t.lecturerId === lec.lecturerId &&
+      t.registrationPeriodId === activePeriod?.id,
   );
-  const editingThesis = editingThesisId ? myPeriodTheses.find((t) => t.id === editingThesisId) : null;
+  const editingThesis = editingThesisId
+    ? myPeriodTheses.find((t) => t.id === editingThesisId)
+    : null;
   const canCreateNew = !isAtLimit || Boolean(editingThesis);
 
   container.innerHTML = `
     <div class="page-header">
       <div>
-        <h2>Đề xuất &amp; Quản lý đề tài (${escapeHtml(activePeriod?.name || '')})</h2>
+        <h2>Đề xuất &amp; Quản lý đề tài (${escapeHtml(activePeriod?.name || "")})</h2>
         <p>Đề tài mới hoặc chỉnh sửa phải qua Ban chủ nhiệm Khoa công nhận trước khi hiển thị cho sinh viên đăng ký.</p>
       </div>
       <div class="flex items-center gap-2">
-        <span class="badge ${isAtLimit ? 'badge-danger' : 'badge-primary'}" style="font-size:0.86rem;">
+        <span class="badge ${isAtLimit ? "badge-danger" : "badge-primary"}" style="font-size:0.86rem;">
           Hạn mức đợt: ${activeTheses.length} / ${maxLimit} đề tài hiệu lực
         </span>
       </div>
@@ -48,7 +56,7 @@ export function renderLecturerThesesView(container) {
       isAtLimit && !editingThesis
         ? `<div class="alert alert-danger mb-4">
              <div>
-               <strong>Đã khóa chức năng tạo đề tài mới:</strong> Bạn đang có <strong>${activeTheses.length}/${maxLimit}</strong> đề tài còn hiệu lực (Chờ Khoa duyệt hoặc Đã công nhận) trong ${escapeHtml(activePeriod?.name || '')}. Theo quy định của Khoa, giảng viên không được đề xuất vượt quá ${maxLimit} đề tài trong một đợt.
+               <strong>Đã khóa chức năng tạo đề tài mới:</strong> Bạn đang có <strong>${activeTheses.length}/${maxLimit}</strong> đề tài còn hiệu lực (Chờ Khoa duyệt hoặc Đã công nhận) trong ${escapeHtml(activePeriod?.name || "")}. Theo quy định của Khoa, giảng viên không được đề xuất vượt quá ${maxLimit} đề tài trong một đợt.
              </div>
            </div>`
         : `<div class="alert alert-info mb-4">
@@ -61,9 +69,9 @@ export function renderLecturerThesesView(container) {
     <div class="card mb-4">
       <div class="card-header">
         <h3 class="card-title">
-          ${editingThesis ? `Chỉnh sửa đề tài ${escapeHtml(editingThesis.id)}` : 'Khởi tạo đề tài mới'}
+          ${editingThesis ? `Chỉnh sửa đề tài ${escapeHtml(editingThesis.id)}` : "Khởi tạo đề tài mới"}
         </h3>
-        ${editingThesis ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-edit">Hủy chỉnh sửa</button>` : ''}
+        ${editingThesis ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-edit">Hủy chỉnh sửa</button>` : ""}
       </div>
 
       ${
@@ -74,15 +82,24 @@ export function renderLecturerThesesView(container) {
           <div class="grid grid-2">
             <div class="form-group">
               <label class="form-label" for="prop-title">Tên đề tài <span class="required">*</span></label>
-              <input id="prop-title" type="text" class="form-control" value="${escapeHtml(editingThesis?.title || '')}" placeholder="VD: Xây dựng hệ thống..." required />
+              <input id="prop-title" type="text" class="form-control" value="${escapeHtml(editingThesis?.title || "")}" placeholder="VD: Xây dựng hệ thống..." required />
             </div>
             <div class="grid grid-2">
               <div class="form-group">
                 <label class="form-label" for="prop-field">Lĩnh vực nghiên cứu <span class="required">*</span></label>
                 <select id="prop-field" class="form-control">
-                  ${['AI & Khoa học dữ liệu', 'Công nghệ phần mềm', 'Hệ thống thông tin', 'IoT & Hệ thống nhúng', 'An toàn thông tin']
-                    .map((f) => `<option value="${f}" ${editingThesis?.field === f ? 'selected' : ''}>${f}</option>`)
-                    .join('')}
+                  ${[
+                    "AI & Khoa học dữ liệu",
+                    "Công nghệ phần mềm",
+                    "Hệ thống thông tin",
+                    "IoT & Hệ thống nhúng",
+                    "An toàn thông tin",
+                  ]
+                    .map(
+                      (f) =>
+                        `<option value="${f}" ${editingThesis?.field === f ? "selected" : ""}>${f}</option>`,
+                    )
+                    .join("")}
                 </select>
               </div>
               <div class="form-group">
@@ -95,27 +112,27 @@ export function renderLecturerThesesView(container) {
           <div class="grid grid-2">
             <div class="form-group">
               <label class="form-label" for="prop-skills">Kỹ năng đầu vào yêu cầu (ngăn cách dấu phẩy) <span class="required">*</span></label>
-              <input id="prop-skills" type="text" class="form-control" value="${escapeHtml((editingThesis?.requiredSkills || []).join(', '))}" placeholder="VD: Python, Machine Learning, React, SQL" />
+              <input id="prop-skills" type="text" class="form-control" value="${escapeHtml((editingThesis?.requiredSkills || []).join(", "))}" placeholder="VD: Python, Machine Learning, React, SQL" />
             </div>
             <div class="form-group">
               <label class="form-label" for="prop-keywords">Từ khóa tìm kiếm &amp; kiểm tra trùng lặp (dấu phẩy)</label>
-              <input id="prop-keywords" type="text" class="form-control" value="${escapeHtml((editingThesis?.keywords || []).join(', '))}" placeholder="VD: NLP, Sentiment Analysis, PhoBERT" />
+              <input id="prop-keywords" type="text" class="form-control" value="${escapeHtml((editingThesis?.keywords || []).join(", "))}" placeholder="VD: NLP, Sentiment Analysis, PhoBERT" />
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="prop-desc">Mô tả đề tài &amp; Phạm vi nghiên cứu <span class="required">*</span></label>
-            <textarea id="prop-desc" class="form-control">${escapeHtml(editingThesis?.description || '')}</textarea>
+            <textarea id="prop-desc" class="form-control">${escapeHtml(editingThesis?.description || "")}</textarea>
           </div>
 
           <div class="grid grid-2">
             <div class="form-group">
               <label class="form-label" for="prop-obj">Mục tiêu đầu ra <span class="required">*</span></label>
-              <textarea id="prop-obj" class="form-control">${escapeHtml(editingThesis?.objectives || '')}</textarea>
+              <textarea id="prop-obj" class="form-control">${escapeHtml(editingThesis?.objectives || "")}</textarea>
             </div>
             <div class="form-group">
-              <label class="form-label" for="prop-prod">Sản phẩm dự kiến</label>
-              <textarea id="prop-prod" class="form-control">${escapeHtml(editingThesis?.expectedProducts || '')}</textarea>
+                            <label class="form-label" for="prop-prod">Sản phẩm dự kiến <span class="required">*</span></label>
+              <textarea id="prop-prod" class="form-control" required>${escapeHtml(editingThesis?.expectedProducts || "")}</textarea>
             </div>
           </div>
 
@@ -123,7 +140,7 @@ export function renderLecturerThesesView(container) {
 
           <div class="form-group">
             <label class="form-label" for="prop-diff">Giải trình điểm khác biệt / kế thừa (bắt buộc nếu có cảnh báo trùng lặp)</label>
-            <textarea id="prop-diff" class="form-control" placeholder="Nêu rõ điểm mới về phạm vi, dữ liệu, công nghệ hoặc đối tượng áp dụng so với đề tài tương đồng...">${escapeHtml(editingThesis?.differentiationNote || '')}</textarea>
+            <textarea id="prop-diff" class="form-control" placeholder="Nêu rõ điểm mới về phạm vi, dữ liệu, công nghệ hoặc đối tượng áp dụng so với đề tài tương đồng...">${escapeHtml(editingThesis?.differentiationNote || "")}</textarea>
           </div>
 
           <div class="flex justify-between flex-wrap gap-2">
@@ -170,8 +187,8 @@ export function renderLecturerThesesView(container) {
                           <td>${(t.registeredStudents || []).length}/${t.maxStudents}</td>
                           <td><span class="badge ${eff.badge}">${escapeHtml(eff.label)}</span></td>
                           <td class="text-xs">
-                            ${t.decisionDocRef ? `<div><strong>${escapeHtml(t.decisionDocRef)}</strong></div>` : ''}
-                            ${escapeHtml(t.facultyNote || '—')}
+                            ${t.decisionDocRef ? `<div><strong>${escapeHtml(t.decisionDocRef)}</strong></div>` : ""}
+                            ${escapeHtml(t.facultyNote || "—")}
                           </td>
                           <td>
                             ${
@@ -183,7 +200,7 @@ export function renderLecturerThesesView(container) {
                         </tr>
                       `;
                     })
-                    .join('')
+                    .join("")
                 : '<tr><td colspan="7" class="text-center text-muted">Chưa có đề tài nào.</td></tr>'
             }
           </tbody>
@@ -192,7 +209,7 @@ export function renderLecturerThesesView(container) {
     </div>
   `;
 
-  const cancelEdit = container.querySelector('#btn-cancel-edit');
+  const cancelEdit = container.querySelector("#btn-cancel-edit");
   if (cancelEdit) {
     cancelEdit.onclick = () => {
       editingThesisId = null;
@@ -200,47 +217,47 @@ export function renderLecturerThesesView(container) {
     };
   }
 
-  container.querySelectorAll('[data-edit-thesis]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      editingThesisId = btn.getAttribute('data-edit-thesis');
+  container.querySelectorAll("[data-edit-thesis]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      editingThesisId = btn.getAttribute("data-edit-thesis");
       renderLecturerThesesView(container);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 
-  const form = container.querySelector('#thesis-proposal-form');
+  const form = container.querySelector("#thesis-proposal-form");
   if (!form) return;
 
   const collectPayload = () => {
     const parseList = (str) =>
-      String(str || '')
-        .split(',')
+      String(str || "")
+        .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
     return {
-      title: container.querySelector('#prop-title').value,
-      field: container.querySelector('#prop-field').value,
-      maxStudents: Number(container.querySelector('#prop-max-stu').value),
-      requiredSkills: parseList(container.querySelector('#prop-skills').value),
-      keywords: parseList(container.querySelector('#prop-keywords').value),
-      description: container.querySelector('#prop-desc').value,
-      objectives: container.querySelector('#prop-obj').value,
-      expectedProducts: container.querySelector('#prop-prod').value,
-      differentiationNote: container.querySelector('#prop-diff').value,
+      title: container.querySelector("#prop-title").value,
+      field: container.querySelector("#prop-field").value,
+      maxStudents: Number(container.querySelector("#prop-max-stu").value),
+      requiredSkills: parseList(container.querySelector("#prop-skills").value),
+      keywords: parseList(container.querySelector("#prop-keywords").value),
+      description: container.querySelector("#prop-desc").value,
+      objectives: container.querySelector("#prop-obj").value,
+      expectedProducts: container.querySelector("#prop-prod").value,
+      differentiationNote: container.querySelector("#prop-diff").value,
     };
   };
 
   const renderDupBox = (dupResult) => {
-    const box = container.querySelector('#dup-check-result');
+    const box = container.querySelector("#dup-check-result");
     if (!box) return;
     if (!dupResult.hasWarnings) {
       box.innerHTML = `<div class="alert alert-success mb-0"><div class="text-xs">Kiểm tra tự động: Không phát hiện đề tài trùng lặp hoặc tương đồng cao.</div></div>`;
       return;
     }
     box.innerHTML = `
-      <div class="alert ${dupResult.exactSamePeriod ? 'alert-danger' : 'alert-warning'} mb-0" style="flex-direction:column;">
+      <div class="alert ${dupResult.exactSamePeriod ? "alert-danger" : "alert-warning"} mb-0" style="flex-direction:column;">
         <div>
-          <strong>${dupResult.exactSamePeriod ? 'CHẶN GỬI DUYỆT — Trùng hoàn toàn tên đề tài trong cùng đợt!' : 'Cảnh báo tương đồng — Cần nhập giải trình điểm khác biệt:'}</strong>
+          <strong>${dupResult.exactSamePeriod ? "CHẶN GỬI DUYỆT — Trùng hoàn toàn tên đề tài trong cùng đợt!" : "Cảnh báo tương đồng — Cần nhập giải trình điểm khác biệt:"}</strong>
         </div>
         <div class="table-wrap w-full mt-2">
           <table class="data-table">
@@ -257,11 +274,11 @@ export function renderLecturerThesesView(container) {
                   <td>${escapeHtml(m.title)}</td>
                   <td class="text-xs">${escapeHtml(m.lecturerName)}</td>
                   <td class="text-xs">${escapeHtml(m.periodName)}</td>
-                  <td><span class="badge ${m.exactTitle ? 'badge-danger' : 'badge-warning'}">${m.score}%</span></td>
+                  <td><span class="badge ${m.exactTitle ? "badge-danger" : "badge-warning"}">${m.score}%</span></td>
                 </tr>
-              `
+              `,
                 )
-                .join('')}
+                .join("")}
             </tbody>
           </table>
         </div>
@@ -269,16 +286,16 @@ export function renderLecturerThesesView(container) {
     `;
   };
 
-  container.querySelector('#btn-check-dup').onclick = () => {
+  container.querySelector("#btn-check-dup").onclick = () => {
     const p = collectPayload();
     if (!p.title.trim()) {
-      showToast('Nhập tên đề tài để kiểm tra trùng lặp.', 'warning');
+      showToast("Nhập tên đề tài để kiểm tra trùng lặp.", "warning");
       return;
     }
     const res = checkThesisDuplicates(
       { ...p, registrationPeriodId: activePeriod?.id },
       getState(),
-      editingThesisId
+      editingThesisId,
     );
     renderDupBox(res);
   };
@@ -296,7 +313,7 @@ export function renderLecturerThesesView(container) {
       renderDupBox(res.dupResult);
     }
     if (!res.ok) {
-      showToast(res.error, 'danger');
+      showToast(res.error, "danger");
       return;
     }
     editingThesisId = null;
@@ -304,15 +321,14 @@ export function renderLecturerThesesView(container) {
       submitToFaculty
         ? `Đã gửi đề tài ${res.thesisId} lên Khoa chờ xét duyệt.`
         : `Đã lưu bản nháp đề tài ${res.thesisId}.`,
-      'success'
+      "success",
     );
     renderLecturerThesesView(container);
   };
 
-  container.querySelector('#btn-save-draft').onclick = () => handleSave(false);
-  form.addEventListener('submit', (e) => {
+  container.querySelector("#btn-save-draft").onclick = () => handleSave(false);
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
     handleSave(true);
   });
 }
-
